@@ -107,6 +107,8 @@ public static class ResourceReleaseTools
         if (EditorApplication.isPlaying) throw new InvalidOperationException("退出播放模式后构建资源。");
         if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.StandaloneWindows64)
             throw new InvalidOperationException("请先把构建目标切换到 Windows x86_64。");
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            throw new BuildFailedException("资源构建已取消：请保存当前修改过的场景后再重试。");
         // parameters：本次 Windows AB 构建的包名、版本、压缩和输出参数。
         var parameters = new ScriptableBuildParameters
         {

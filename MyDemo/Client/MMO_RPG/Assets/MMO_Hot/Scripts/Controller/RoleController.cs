@@ -103,6 +103,10 @@ public sealed class RoleController : Singleton<RoleController>
                     if (other?.Movement != null) RemotePlayerManager.PlayerEntered(RemotePlayerManager.Snapshot.From(other));
             }
             player.IsInWorld = true;
+            ChatOverlay.Show();
+            InventoryOverlay.Show();
+            MailOverlay.Show();
+            GameQuickAccessOverlay.Show();
             localPlayer.SetControlEnabled(true);
             entered = true;
             return ResultCode.Success;

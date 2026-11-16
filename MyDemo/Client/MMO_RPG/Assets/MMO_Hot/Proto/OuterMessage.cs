@@ -1388,4 +1388,549 @@ namespace Fantasy
         [ProtoMember(6)]
         public long ServerTimeMs { get; set; }
     }
+    /// <summary>
+    /// 向当前全服频道发送纯文本；发送者身份由 Game 的路由实体确定
+    /// </summary>
+    [Serializable]
+    [ProtoContract]
+    public partial class C2Chat_SendRequest : AMessage, ICustomRouteRequest
+    {
+        public static C2Chat_SendRequest Create(bool autoReturn = true)
+        {
+            var c2Chat_SendRequest = MessageObjectPool<C2Chat_SendRequest>.Rent();
+            c2Chat_SendRequest.AutoReturn = autoReturn;
+
+            if (!autoReturn)
+            {
+                c2Chat_SendRequest.SetIsPool(false);
+            }
+
+            return c2Chat_SendRequest;
+        }
+
+        public void Return()
+        {
+            if (!AutoReturn)
+            {
+                SetIsPool(true);
+                AutoReturn = true;
+            }
+            else if (!IsPool())
+            {
+                return;
+            }
+            Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (!IsPool()) return;
+            Content = default;
+            WorldSessionId = default;
+            MessageObjectPool<C2Chat_SendRequest>.Return(this);
+        }
+        public uint OpCode() { return OuterOpcode.C2Chat_SendRequest; }
+        [ProtoIgnore]
+        public Chat2C_SendResponse ResponseType { get; set; }
+        [ProtoIgnore]
+        public int RouteType => Fantasy.RouteType.ChatRouteType;
+        [ProtoMember(1)]
+        public string Content { get; set; }
+        [ProtoMember(2)]
+        public long WorldSessionId { get; set; }
+    }
+    [Serializable]
+    [ProtoContract]
+    public partial class Chat2C_SendResponse : AMessage, ICustomRouteResponse
+    {
+        public static Chat2C_SendResponse Create(bool autoReturn = true)
+        {
+            var chat2C_SendResponse = MessageObjectPool<Chat2C_SendResponse>.Rent();
+            chat2C_SendResponse.AutoReturn = autoReturn;
+
+            if (!autoReturn)
+            {
+                chat2C_SendResponse.SetIsPool(false);
+            }
+
+            return chat2C_SendResponse;
+        }
+
+        public void Return()
+        {
+            if (!AutoReturn)
+            {
+                SetIsPool(true);
+                AutoReturn = true;
+            }
+            else if (!IsPool())
+            {
+                return;
+            }
+            Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (!IsPool()) return;
+            ErrorCode = 0;
+            Result = default;
+            MessageObjectPool<Chat2C_SendResponse>.Return(this);
+        }
+        public uint OpCode() { return OuterOpcode.Chat2C_SendResponse; }
+        [ProtoMember(2)]
+        public uint ErrorCode { get; set; }
+        [ProtoMember(1)]
+        public ResultCode Result { get; set; }
+    }
+    /// <summary>
+    /// 全服频道消息；Game 生成发送者资料和序号
+    /// </summary>
+    [Serializable]
+    [ProtoContract]
+    public partial class Chat2C_Message : AMessage, IMessage
+    {
+        public static Chat2C_Message Create(bool autoReturn = true)
+        {
+            var chat2C_Message = MessageObjectPool<Chat2C_Message>.Rent();
+            chat2C_Message.AutoReturn = autoReturn;
+
+            if (!autoReturn)
+            {
+                chat2C_Message.SetIsPool(false);
+            }
+
+            return chat2C_Message;
+        }
+
+        public void Return()
+        {
+            if (!AutoReturn)
+            {
+                SetIsPool(true);
+                AutoReturn = true;
+            }
+            else if (!IsPool())
+            {
+                return;
+            }
+            Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (!IsPool()) return;
+            RoleId = default;
+            NickName = default;
+            Content = default;
+            SentAtUnixMs = default;
+            WorldSessionId = default;
+            MessageObjectPool<Chat2C_Message>.Return(this);
+        }
+        public uint OpCode() { return OuterOpcode.Chat2C_Message; }
+        [ProtoMember(1)]
+        public long RoleId { get; set; }
+        [ProtoMember(2)]
+        public string NickName { get; set; }
+        [ProtoMember(3)]
+        public string Content { get; set; }
+        [ProtoMember(4)]
+        public long SentAtUnixMs { get; set; }
+        [ProtoMember(5)]
+        public long WorldSessionId { get; set; }
+    }
+    /// <summary>
+    /// 服务端持久化的单格物品；空格不发送
+    /// </summary>
+    [Serializable]
+    [ProtoContract]
+    public partial class InventoryEntry : AMessage, IDisposable
+    {
+        public static InventoryEntry Create(bool autoReturn = true)
+        {
+            var inventoryEntry = MessageObjectPool<InventoryEntry>.Rent();
+            inventoryEntry.AutoReturn = autoReturn;
+
+            if (!autoReturn)
+            {
+                inventoryEntry.SetIsPool(false);
+            }
+
+            return inventoryEntry;
+        }
+
+        public void Return()
+        {
+            if (!AutoReturn)
+            {
+                SetIsPool(true);
+                AutoReturn = true;
+            }
+            else if (!IsPool())
+            {
+                return;
+            }
+            Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (!IsPool()) return;
+            Slot = default;
+            InstanceId = default;
+            ItemId = default;
+            Count = default;
+            MessageObjectPool<InventoryEntry>.Return(this);
+        }
+        [ProtoMember(1)]
+        public int Slot { get; set; }
+        [ProtoMember(2)]
+        public long InstanceId { get; set; }
+        [ProtoMember(3)]
+        public int ItemId { get; set; }
+        [ProtoMember(4)]
+        public int Count { get; set; }
+    }
+    /// <summary>
+    /// 读取、移动或整理背包；移动时用实例ID防止旧拖拽作用于新物品
+    /// </summary>
+    [Serializable]
+    [ProtoContract]
+    public partial class C2Inventory_Request : AMessage, ICustomRouteRequest
+    {
+        public static C2Inventory_Request Create(bool autoReturn = true)
+        {
+            var c2Inventory_Request = MessageObjectPool<C2Inventory_Request>.Rent();
+            c2Inventory_Request.AutoReturn = autoReturn;
+
+            if (!autoReturn)
+            {
+                c2Inventory_Request.SetIsPool(false);
+            }
+
+            return c2Inventory_Request;
+        }
+
+        public void Return()
+        {
+            if (!AutoReturn)
+            {
+                SetIsPool(true);
+                AutoReturn = true;
+            }
+            else if (!IsPool())
+            {
+                return;
+            }
+            Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (!IsPool()) return;
+            WorldSessionId = default;
+            Operation = default;
+            FromSlot = default;
+            ToSlot = default;
+            ExpectedInstanceId = default;
+            ExpectedVersion = default;
+            MessageObjectPool<C2Inventory_Request>.Return(this);
+        }
+        public uint OpCode() { return OuterOpcode.C2Inventory_Request; }
+        [ProtoIgnore]
+        public Inventory2C_Response ResponseType { get; set; }
+        [ProtoIgnore]
+        public int RouteType => Fantasy.RouteType.PlayerRouteType;
+        [ProtoMember(1)]
+        public long WorldSessionId { get; set; }
+        [ProtoMember(2)]
+        public int Operation { get; set; }
+        [ProtoMember(3)]
+        public int FromSlot { get; set; }
+        [ProtoMember(4)]
+        public int ToSlot { get; set; }
+        [ProtoMember(5)]
+        public long ExpectedInstanceId { get; set; }
+        [ProtoMember(6)]
+        public ulong ExpectedVersion { get; set; }
+    }
+    /// <summary>
+    /// 当前背包完整权威快照；固定80格，操作频率低，避免客户端拼补丁状态
+    /// </summary>
+    [Serializable]
+    [ProtoContract]
+    public partial class Inventory2C_Response : AMessage, ICustomRouteResponse
+    {
+        public static Inventory2C_Response Create(bool autoReturn = true)
+        {
+            var inventory2C_Response = MessageObjectPool<Inventory2C_Response>.Rent();
+            inventory2C_Response.AutoReturn = autoReturn;
+
+            if (!autoReturn)
+            {
+                inventory2C_Response.SetIsPool(false);
+            }
+
+            return inventory2C_Response;
+        }
+
+        public void Return()
+        {
+            if (!AutoReturn)
+            {
+                SetIsPool(true);
+                AutoReturn = true;
+            }
+            else if (!IsPool())
+            {
+                return;
+            }
+            Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (!IsPool()) return;
+            ErrorCode = 0;
+            Result = default;
+            Capacity = default;
+            Version = default;
+            foreach (var __t in Entries) __t.Dispose();
+            Entries.Clear();
+            MessageObjectPool<Inventory2C_Response>.Return(this);
+        }
+        public uint OpCode() { return OuterOpcode.Inventory2C_Response; }
+        [ProtoMember(5)]
+        public uint ErrorCode { get; set; }
+        [ProtoMember(1)]
+        public ResultCode Result { get; set; }
+        [ProtoMember(2)]
+        public int Capacity { get; set; }
+        [ProtoMember(3)]
+        public ulong Version { get; set; }
+        [ProtoMember(4)]
+        public List<InventoryEntry> Entries { get; set; } = new List<InventoryEntry>();
+    }
+    /// <summary>
+    /// 邮件附件；物品 ID 来自服务端配置表
+    /// </summary>
+    [Serializable]
+    [ProtoContract]
+    public partial class MailAttachment : AMessage, IDisposable
+    {
+        public static MailAttachment Create(bool autoReturn = true)
+        {
+            var mailAttachment = MessageObjectPool<MailAttachment>.Rent();
+            mailAttachment.AutoReturn = autoReturn;
+
+            if (!autoReturn)
+            {
+                mailAttachment.SetIsPool(false);
+            }
+
+            return mailAttachment;
+        }
+
+        public void Return()
+        {
+            if (!AutoReturn)
+            {
+                SetIsPool(true);
+                AutoReturn = true;
+            }
+            else if (!IsPool())
+            {
+                return;
+            }
+            Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (!IsPool()) return;
+            ItemId = default;
+            Count = default;
+            MessageObjectPool<MailAttachment>.Return(this);
+        }
+        [ProtoMember(1)]
+        public int ItemId { get; set; }
+        [ProtoMember(2)]
+        public int Count { get; set; }
+    }
+    [Serializable]
+    [ProtoContract]
+    public partial class MailInfo : AMessage, IDisposable
+    {
+        public static MailInfo Create(bool autoReturn = true)
+        {
+            var mailInfo = MessageObjectPool<MailInfo>.Rent();
+            mailInfo.AutoReturn = autoReturn;
+
+            if (!autoReturn)
+            {
+                mailInfo.SetIsPool(false);
+            }
+
+            return mailInfo;
+        }
+
+        public void Return()
+        {
+            if (!AutoReturn)
+            {
+                SetIsPool(true);
+                AutoReturn = true;
+            }
+            else if (!IsPool())
+            {
+                return;
+            }
+            Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (!IsPool()) return;
+            MailId = default;
+            Sender = default;
+            Title = default;
+            Content = default;
+            SentAtUnixMs = default;
+            ExpiresAtUnixMs = default;
+            Gold = default;
+            foreach (var __t in Items) __t.Dispose();
+            Items.Clear();
+            IsRead = default;
+            Claimed = default;
+            MessageObjectPool<MailInfo>.Return(this);
+        }
+        [ProtoMember(1)]
+        public long MailId { get; set; }
+        [ProtoMember(2)]
+        public string Sender { get; set; }
+        [ProtoMember(3)]
+        public string Title { get; set; }
+        [ProtoMember(4)]
+        public string Content { get; set; }
+        [ProtoMember(5)]
+        public long SentAtUnixMs { get; set; }
+        [ProtoMember(6)]
+        public long ExpiresAtUnixMs { get; set; }
+        [ProtoMember(7)]
+        public long Gold { get; set; }
+        [ProtoMember(8)]
+        public List<MailAttachment> Items { get; set; } = new List<MailAttachment>();
+        [ProtoMember(9)]
+        public bool IsRead { get; set; }
+        [ProtoMember(10)]
+        public bool Claimed { get; set; }
+    }
+    /// <summary>
+    /// 0=列表，1=阅读，2=领取全部附件，3=删除
+    /// </summary>
+    [Serializable]
+    [ProtoContract]
+    public partial class C2Mail_Request : AMessage, ICustomRouteRequest
+    {
+        public static C2Mail_Request Create(bool autoReturn = true)
+        {
+            var c2Mail_Request = MessageObjectPool<C2Mail_Request>.Rent();
+            c2Mail_Request.AutoReturn = autoReturn;
+
+            if (!autoReturn)
+            {
+                c2Mail_Request.SetIsPool(false);
+            }
+
+            return c2Mail_Request;
+        }
+
+        public void Return()
+        {
+            if (!AutoReturn)
+            {
+                SetIsPool(true);
+                AutoReturn = true;
+            }
+            else if (!IsPool())
+            {
+                return;
+            }
+            Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (!IsPool()) return;
+            WorldSessionId = default;
+            Operation = default;
+            MailId = default;
+            MessageObjectPool<C2Mail_Request>.Return(this);
+        }
+        public uint OpCode() { return OuterOpcode.C2Mail_Request; }
+        [ProtoIgnore]
+        public Mail2C_Response ResponseType { get; set; }
+        [ProtoIgnore]
+        public int RouteType => Fantasy.RouteType.PlayerRouteType;
+        [ProtoMember(1)]
+        public long WorldSessionId { get; set; }
+        [ProtoMember(2)]
+        public int Operation { get; set; }
+        [ProtoMember(3)]
+        public long MailId { get; set; }
+    }
+    [Serializable]
+    [ProtoContract]
+    public partial class Mail2C_Response : AMessage, ICustomRouteResponse
+    {
+        public static Mail2C_Response Create(bool autoReturn = true)
+        {
+            var mail2C_Response = MessageObjectPool<Mail2C_Response>.Rent();
+            mail2C_Response.AutoReturn = autoReturn;
+
+            if (!autoReturn)
+            {
+                mail2C_Response.SetIsPool(false);
+            }
+
+            return mail2C_Response;
+        }
+
+        public void Return()
+        {
+            if (!AutoReturn)
+            {
+                SetIsPool(true);
+                AutoReturn = true;
+            }
+            else if (!IsPool())
+            {
+                return;
+            }
+            Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (!IsPool()) return;
+            ErrorCode = 0;
+            Result = default;
+            foreach (var __t in Mails) __t.Dispose();
+            Mails.Clear();
+            InventoryVersion = default;
+            Gold = default;
+            MessageObjectPool<Mail2C_Response>.Return(this);
+        }
+        public uint OpCode() { return OuterOpcode.Mail2C_Response; }
+        [ProtoMember(5)]
+        public uint ErrorCode { get; set; }
+        [ProtoMember(1)]
+        public ResultCode Result { get; set; }
+        [ProtoMember(2)]
+        public List<MailInfo> Mails { get; set; } = new List<MailInfo>();
+        [ProtoMember(3)]
+        public ulong InventoryVersion { get; set; }
+        [ProtoMember(4)]
+        public long Gold { get; set; }
+    }
 }

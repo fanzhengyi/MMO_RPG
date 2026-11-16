@@ -33,6 +33,11 @@ public sealed class G2Game_CreateRoleHandler : AddressRPC<Scene, G2Game_CreateRo
             player.NickName = nickname;
             player.Hp = player.MaxHp = 100;
             player.Mp = player.MaxMp = 100;
+            player.Inventory.Add(new InventorySlotData { Slot = 0, InstanceId = Random.Shared.NextInt64(1, long.MaxValue), ItemId = 1001, Count = 20 });
+            player.Inventory.Add(new InventorySlotData { Slot = 1, InstanceId = Random.Shared.NextInt64(1, long.MaxValue), ItemId = 1101, Count = 10 });
+            player.Inventory.Add(new InventorySlotData { Slot = 2, InstanceId = Random.Shared.NextInt64(1, long.MaxValue), ItemId = 2001, Count = 1 });
+            player.Mails.Add(MailHelper.Create("彼端信使", "欢迎来到彼端的世界",
+                "旅者，欢迎抵达彼端。按 M 打开邮件，阅读来信；带附件的邮件可在此领取物品和金币。"));
             try { await scene.World.Database.Save(player); }
             catch { player.Dispose(); throw; }
             scene.GetComponent<OnlineComponent>().PlayersByAccountUser[player.AccountUser] = player;

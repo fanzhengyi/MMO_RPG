@@ -68,7 +68,10 @@ public static class GateSessionHelper
         // worldSessionId：本次进入世界的会话 ID，用于排除旧世界的迟到操作。
         var worldSessionId = info.WorldSessionId;
         if (info.Parent is Session session)
+        {
             RemoveRoute(session, RouteType.PlayerRouteType);
+            RemoveRoute(session, RouteType.ChatRouteType);
+        }
         // 先清理全部身份字段，重复释放和对象池复用都不会再次通知下线。
         info.AccountUser = "";
         info.SessionRuntimeId = info.GameSceneAddress = info.PlayerAddress = info.GateSceneAddress = 0;

@@ -1,0 +1,66 @@
+<module name="">
+  <enum name="ItemType" comment="物品类型">
+    <var name="Consumable" value="1" alias="消耗品"/>
+    <var name="Equipment" value="2" alias="装备"/>
+    <var name="Material" value="3" alias="材料"/>
+    <var name="Quest" value="4" alias="任务物品"/>
+    <var name="Container" value="5" alias="宝箱"/>
+    <var name="Key" value="6" alias="钥匙"/>
+  </enum>
+  <enum name="EquipSlot" comment="装备部位">
+    <var name="None" value="0" alias="无"/>
+    <var name="Weapon" value="1" alias="武器"/>
+    <var name="Jewelry" value="2" alias="首饰"/>
+    <var name="Belt" value="3" alias="腰带"/>
+    <var name="Boots" value="4" alias="靴子"/>
+    <var name="Head" value="5" alias="头饰"/>
+    <var name="Clothes" value="6" alias="衣物"/>
+  </enum>
+  <enum name="ItemQuality" comment="品质">
+    <var name="Common" value="1" alias="普通"/>
+    <var name="Uncommon" value="2" alias="优秀"/>
+    <var name="Rare" value="3" alias="稀有"/>
+    <var name="Epic" value="4" alias="史诗"/>
+    <var name="Legendary" value="5" alias="传说"/>
+  </enum>
+  <enum name="ItemBindType" comment="获得或使用时的绑定策略；实例保存实际绑定状态">
+    <var name="None" value="0" alias="不绑定"/>
+    <var name="OnAcquire" value="1" alias="获得绑定"/>
+    <var name="OnUse" value="2" alias="使用绑定"/>
+  </enum>
+  <enum name="ItemUseType" comment="使用入口；实际效果需由服务端背包业务实现">
+    <var name="None" value="0" alias="不可使用"/>
+    <var name="Restore" value="1" alias="恢复"/>
+    <var name="Equip" value="2" alias="穿戴"/>
+    <var name="OpenContainer" value="3" alias="开启宝箱"/>
+  </enum>
+  <bean name="Item" comment="物品静态配置；背包实例另存数量、唯一ID、强化等运行时数据">
+    <var name="Id" type="int" comment="唯一物品ID"/>
+    <var name="Name" type="string" comment="名称"/>
+    <var name="Description" type="string" comment="描述"/>
+    <var name="Type" type="ItemType"/>
+    <var name="EquipSlot" type="EquipSlot"/>
+    <var name="Quality" type="ItemQuality"/>
+    <var name="Icon" type="string" comment="YooAsset图标完整路径"/>
+    <var name="MaxStack" type="int" comment="每格最大堆叠数；装备为1"/>
+    <var name="RequiredLevel" type="int"/>
+    <var name="SellPrice" type="int" comment="单件出售金币"/>
+    <var name="Tradable" type="bool"/>
+    <var name="HpRestore" type="int"/>
+    <var name="MpRestore" type="int"/>
+    <var name="CooldownMs" type="int" comment="使用冷却，毫秒"/>
+    <var name="Attack" type="int"/>
+    <var name="Defense" type="int"/>
+    <var name="MaxHp" type="int"/>
+    <var name="MaxMp" type="int"/>
+    <var name="SortOrder" type="int"/>
+    <var name="Stackable" type="bool" comment="是否可堆叠；false时MaxStack必须为1，true时必须大于1"/>
+    <var name="BindType" type="ItemBindType"/>
+    <var name="Sellable" type="bool" comment="是否允许出售；不能用售价0判断"/>
+    <var name="Discardable" type="bool" comment="是否允许丢弃"/>
+    <var name="UseType" type="ItemUseType"/>
+    <var name="UseConsumeCount" type="int" comment="使用成功后消耗数量；装备为0"/>
+    <var name="UseParam" type="int" comment="预留效果配置ID；宝箱掉落表尚未接入，暂填0"/>
+  </bean>
+  <table name="TbItem" value="Item" input="Item@Item.xlsx" index="Id" comment="背包物品表"/>
+</module>

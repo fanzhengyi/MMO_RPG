@@ -22,6 +22,12 @@ public sealed class OnlineInfo : Entity
     public long MaxMp;
     /// <summary>持有金币数量。</summary>
     public long Gold;
+    /// <summary>角色持久背包；只存有物品的格子，空格不入库。</summary>
+    public List<InventorySlotData> Inventory = new();
+    /// <summary>背包权威版本，任何移动、合并、整理都递增。</summary>
+    public ulong InventoryVersion;
+    /// <summary>个人邮件；通过 MailHelper 投递，附件领取状态与角色一起存库。</summary>
+    public List<MailRecord> Mails = new();
     /// <summary>服务端最后确认的世界 X 坐标，单位米；继承的 Entity.Id 才是 RoleId。</summary>
     public float X;
     /// <summary>服务端最后确认的世界高度，单位米。</summary>
@@ -76,6 +82,8 @@ public sealed class OnlineInfo : Entity
     [BsonIgnore] private double actionTokens = 4;
     /// <summary>上次补充动作令牌的服务端单调时钟毫秒值。</summary>
     [BsonIgnore] private long lastActionAt;
+    /// <summary>最近一次成功发送全服聊天的单调时间，限制刷屏。</summary>
+    [BsonIgnore] public long LastChatAt;
 
     /// <summary>是否绑定了有效的 Gate 路由身份；不等于客户端场景已经就绪。</summary>
     [BsonIgnore] public bool IsConnected => GateSessionRuntimeId != 0 && GateSceneAddress != 0;
@@ -119,6 +127,7 @@ public sealed class OnlineInfo : Entity
             lastMovementAt = 0;
             actionTokens = 4;
             lastActionAt = 0;
+            LastChatAt = 0;
         }
         GateSessionRuntimeId = runtimeId;
         GateSceneAddress = sceneAddress;

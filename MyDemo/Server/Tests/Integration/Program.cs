@@ -96,6 +96,24 @@ try
     Require(await first.WaitAsync(f => f.Opcode == OuterOpcode.G2C_PlayerEntered, 200) == null, "ready is idempotent");
     Pass("prepare -> ready visibility, identity and idempotence");
 
+    var staleChat = await second.CallAsync<C2Chat_SendRequest, Chat2C_SendResponse>(new()
+        { WorldSessionId = b.WorldSessionId + 1, Content = "旧会话" });
+    Require(staleChat.Result == ResultCode.InvalidWorldSession, "stale chat session rejected");
+    var chat = await second.CallAsync<C2Chat_SendRequest, Chat2C_SendResponse>(new()
+        { WorldSessionId = b.WorldSessionId, Content = "  你好，全服  " });
+    Require(chat.Result == ResultCode.Success, "chat accepted");
+    var toFirst = await first.WaitAsync(f => f.Opcode == OuterOpcode.Chat2C_Message);
+    var toSecond = await second.WaitAsync(f => f.Opcode == OuterOpcode.Chat2C_Message);
+    Require(toFirst?.Read<Chat2C_Message>() is { } received
+        && received.RoleId == b.Info.RoleId && received.NickName == b.Info.NickName
+        && received.Content == "你好，全服" && received.WorldSessionId == a.WorldSessionId
+        && toSecond?.Read<Chat2C_Message>().WorldSessionId == b.WorldSessionId,
+        "chat broadcasts trusted identity to every ready player");
+    var spam = await second.CallAsync<C2Chat_SendRequest, Chat2C_SendResponse>(new()
+        { WorldSessionId = b.WorldSessionId, Content = "刷屏" });
+    Require(spam.Result == ResultCode.RateLimited, "chat rate limit");
+    Pass("global chat routing, sender identity, broadcast and rate limit");
+
     var action = await ActionAsync(second, b.WorldSessionId, 1, PlayerActionKind.Skill04);
     Require(action.Result == ResultCode.Success && action.Sequence == 1 && action.Action.Kind == PlayerActionKind.Skill04
         && action.Action.DurationMs == 1200 && action.Action.StartedAtServerTimeMs > 0,
@@ -185,7 +203,7 @@ try
     var denied = await reconnected.CallAsync<C2G_EnterGameRequest, G2C_EnterGameResponse>(new());
     Require(denied.Result == ResultCode.NotAuthenticated, "replaced connection loses authority");
     Pass("duplicate login invalidates old authority");
-    Console.WriteLine("5/5 real-network scenarios passed.");
+    Console.WriteLine("6/6 real-network scenarios passed.");
     return 0;
 }
 catch (Exception exception)

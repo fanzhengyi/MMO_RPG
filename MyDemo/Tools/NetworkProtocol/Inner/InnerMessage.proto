@@ -28,6 +28,17 @@ message Game2G_EnterGameResponse // IAddressResponse
     int64 PlayerAddress = 5;
 }
 
+///Game 定向给 Gate 的全服聊天消息
+message Game2G_ChatMessage // IAddressMessage
+{
+    int64 GateSessionRuntimeId = 1;
+    int64 WorldSessionId = 2;
+    int64 RoleId = 3;
+    string NickName = 4;
+    string Content = 5;
+    int64 SentAtUnixMs = 6;
+}
+
 ///只有与 Enter 返回的世界会话匹配，才正式加入公共世界
 message G2Game_WorldReadyRequest // IAddressRequest,Game2G_WorldReadyResponse
 {

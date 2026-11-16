@@ -9,7 +9,7 @@ namespace Fantasy
 	public enum ProtocolRevision
 	{
 		Unspecified = 0,
-		Current = 4
+		Current = 5
 	}
 
 	/// <summary>
@@ -34,7 +34,11 @@ namespace Fantasy
 		UnsupportedProtocol = 14,
 		InvalidWorldSession = 15,
 		InvalidAction = 16,
-		Cooldown = 17
+		Cooldown = 17,
+		InvalidChatMessage = 18,
+		InvalidInventoryOperation = 19,
+		InvalidMailOperation = 20,
+		MailboxFull = 21
 	}
 
 	/// <summary>

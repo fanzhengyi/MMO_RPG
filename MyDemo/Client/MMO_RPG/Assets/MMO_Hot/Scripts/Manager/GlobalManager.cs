@@ -14,6 +14,7 @@ public sealed class GlobalManager : MonoSingleton<GlobalManager>
     {
         await Fantasy.Platform.Unity.Entry.Initialize();
         if (this == null || Instance != this) return;
+        ClientGameConfig.Load();
         // scene：刚创建的 Fantasy 主线程网络场景，用来初始化连接管理器。
         var scene = await Scene.Create(SceneRuntimeMode.MainThread);
         if (this == null || Instance != this)

@@ -136,6 +136,65 @@ namespace Fantasy
         public long PlayerAddress { get; set; }
     }
     /// <summary>
+    /// Game 定向给 Gate 的全服聊天消息
+    /// </summary>
+    [Serializable]
+    [ProtoContract]
+    public partial class Game2G_ChatMessage : AMessage, IAddressMessage
+    {
+        public static Game2G_ChatMessage Create(bool autoReturn = true)
+        {
+            var game2G_ChatMessage = MessageObjectPool<Game2G_ChatMessage>.Rent();
+            game2G_ChatMessage.AutoReturn = autoReturn;
+
+            if (!autoReturn)
+            {
+                game2G_ChatMessage.SetIsPool(false);
+            }
+
+            return game2G_ChatMessage;
+        }
+
+        public void Return()
+        {
+            if (!AutoReturn)
+            {
+                SetIsPool(true);
+                AutoReturn = true;
+            }
+            else if (!IsPool())
+            {
+                return;
+            }
+            Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (!IsPool()) return;
+            GateSessionRuntimeId = default;
+            WorldSessionId = default;
+            RoleId = default;
+            NickName = default;
+            Content = default;
+            SentAtUnixMs = default;
+            MessageObjectPool<Game2G_ChatMessage>.Return(this);
+        }
+        public uint OpCode() { return InnerOpcode.Game2G_ChatMessage; }
+        [ProtoMember(1)]
+        public long GateSessionRuntimeId { get; set; }
+        [ProtoMember(2)]
+        public long WorldSessionId { get; set; }
+        [ProtoMember(3)]
+        public long RoleId { get; set; }
+        [ProtoMember(4)]
+        public string NickName { get; set; }
+        [ProtoMember(5)]
+        public string Content { get; set; }
+        [ProtoMember(6)]
+        public long SentAtUnixMs { get; set; }
+    }
+    /// <summary>
     /// 只有与 Enter 返回的世界会话匹配，才正式加入公共世界
     /// </summary>
     [Serializable]

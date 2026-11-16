@@ -144,7 +144,7 @@ public sealed class LoginPanel : BasePanel
             ResultCode.InvalidCredentials => "账号或密码为空或超过长度限制",
             ResultCode.NotAuthenticated => "登录已失效，请重新登录", //session 过期或被踢
             ResultCode.InvalidToken => "登录凭证已失效，请重新登录",
-            ResultCode.UnsupportedProtocol => "客户端版本与服务器不匹配，请更新客户端",
+            ResultCode.UnsupportedProtocol => "客户端与服务器协议版本不一致，请更新资源或重启对应版本服务器",
             ResultCode.Busy => "正在处理请求，请稍候",
             ResultCode.RateLimited => "操作过于频繁，请稍后重试",
             _ => "服务器错误，请稍后重试",

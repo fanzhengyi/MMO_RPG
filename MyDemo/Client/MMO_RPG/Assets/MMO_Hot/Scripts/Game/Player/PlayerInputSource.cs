@@ -5,6 +5,8 @@ using UnityEngine.InputSystem;
 [DisallowMultipleComponent]
 public sealed class PlayerInputSource : MonoBehaviour
 {
+    /// <summary>聊天输入框占用键盘时暂停角色按键。</summary>
+    public static bool SuppressGameplayInput;
     /// <summary>移动输入资产引用，一般对应 WASD 或左摇杆。</summary>
     [SerializeField] private InputActionReference moveAction;
     /// <summary>奔跑输入资产引用，按住生效。</summary>
@@ -78,7 +80,7 @@ public sealed class PlayerInputSource : MonoBehaviour
     /// <summary>采集移动方向、奔跑状态，以及跳跃和攻击的单次按下。</summary>
     public Frame Sample()
     {
-        if (!isActiveAndEnabled)
+        if (!isActiveAndEnabled || SuppressGameplayInput)
             return default;
 
         var skillPressed = 0; // 同帧多个技能按键使用稳定的优先顺序。

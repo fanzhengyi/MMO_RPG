@@ -50,6 +50,7 @@ public sealed class C2G_EnterGameHandler : MessageRPC<C2G_EnterGameRequest, G2C_
             {
                 info.WorldSessionId = result.WorldSessionId;
                 GateSessionHelper.BindPlayerRoute(session, result.PlayerAddress);
+                GateSessionHelper.BindRoute(session, RouteType.ChatRouteType, result.PlayerAddress);
             }
         }
         finally

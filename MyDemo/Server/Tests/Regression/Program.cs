@@ -59,6 +59,8 @@ var checks = new (string Name, Action Run)[]
     ("Protocol results fail closed and public data excludes account identity", CheckProtocolContracts),
     ("Nested outer and inner messages survive real protobuf serialization", CheckProtocolSerialization),
     ("RPC helpers do not release a request reused while awaiting", CheckRequestOwnership),
+    ("Inventory merge, swap, stale drag and quality sort", CheckInventoryRules),
+    ("Mail attachments preserve inventory on failure and merge on success", CheckMailAttachments),
 };
 
 var failures = 0;
@@ -245,7 +247,7 @@ static void CheckActionContract()
             "valid lock duration");
     }
     Require((int)PlayerActionId.Skill01 == 11 && (int)PlayerActionId.Skill04 == 14
-        && (int)PlayerActionId.Slide == 20 && (int)ProtocolRevision.Current == 4, "stable action IDs and revision");
+        && (int)PlayerActionId.Slide == 20 && (int)ProtocolRevision.Current == 5, "stable action IDs and revision");
     Require(PlayerActionRules.SlideSpeed <= 8f && PlayerActionRules.Get(PlayerActionId.Slide).DurationMs == 650,
         "slide fits existing authoritative movement budget");
     Require(!PlayerActionRules.IsDefined((PlayerActionId)10) && !PlayerActionRules.IsDefined((PlayerActionId)999),
@@ -387,11 +389,22 @@ static void CheckPersistence()
     player.AccountUser = "account";
     player.MovementEpoch = 7;
     player.SpawnRevision = 123;
+    player.Inventory.Add(new InventorySlotData { Slot = 7, InstanceId = 456, ItemId = 1001, Count = 12 });
+    player.InventoryVersion = 3;
+    var mail = new MailRecord { MailId = 7, Sender = "系统", Title = "奖励", Content = "内容", Gold = 5,
+        SentAtUnixMs = 100, ExpiresAtUnixMs = 200, IsRead = true };
+    mail.Items.Add(new MailItem { ItemId = 1001, Count = 2 });
+    player.Mails.Add(mail);
     Require(Apply(player, Move(10, 0.65f), 1100), "accepted movement");
     var copy = BsonSerializer.Deserialize<OnlineInfo>(player.ToBson());
     Require(copy.AccountUser == player.AccountUser && copy.X == player.X, "persistent data");
     Require(!copy.IsConnected && !copy.IsDirty && copy.MovementVersion == 0 && !copy.HasLastMoveSequence, "runtime data excluded");
     Require(copy.MovementEpoch == 0 && copy.SpawnRevision == 0, "correction epoch and spawn order are world-scoped");
+    Require(copy.InventoryVersion == 3 && copy.Inventory.Count == 1
+        && copy.Inventory[0].Slot == 7 && copy.Inventory[0].InstanceId == 456
+        && copy.Inventory[0].Count == 12, "inventory survives database serialization");
+    Require(copy.Mails.Count == 1 && copy.Mails[0].MailId == 7 && copy.Mails[0].Items[0].Count == 2
+        && copy.Mails[0].IsRead && !copy.Mails[0].Claimed, "mail state survives database serialization");
 }
 
 // 改代码中的账号命名后，仍按原有 MongoDB 字段读写，无须迁移玩家数据。
@@ -754,6 +767,14 @@ static void CheckProtocolSerialization()
     baseline.Players.Add(entered.Player);
     var ready = Serializer.DeepClone(baseline);
     Require(ready.Players.Count == 1 && ready.Players[0].SpawnId == entered.Player.SpawnId, "ready baseline round trip");
+    var mailResponse = new Mail2C_Response { Result = ResultCode.Success, InventoryVersion = 3, Gold = 25 };
+    var mail = new MailInfo { MailId = 5, Title = "奖励", Gold = 20, IsRead = true };
+    mail.Items.Add(new MailAttachment { ItemId = 1001, Count = 2 });
+    mailResponse.Mails.Add(mail);
+    var mailCopy = Serializer.DeepClone(mailResponse);
+    Require(mailCopy.Mails.Count == 1 && mailCopy.Mails[0].Items[0].Count == 2
+        && mailCopy.Mails[0].Gold == 20 && mailCopy.InventoryVersion == 3 && mailCopy.Gold == 25,
+        "mail and attachment round trip");
 }
 
 // 模拟 Fantasy 已回收请求、其他请求再次租用同一个实例的时序。
@@ -780,6 +801,9 @@ static void CheckClientProtocolHelper()
         nameof(NetworkProtocolHelper.C2G_WorldReadyRequest),
         nameof(NetworkProtocolHelper.C2G_PlayerMove),
         nameof(NetworkProtocolHelper.C2G_PlayerActionRequest),
+        nameof(NetworkProtocolHelper.C2Chat_SendRequest),
+        nameof(NetworkProtocolHelper.C2Inventory_Request),
+        nameof(NetworkProtocolHelper.C2Mail_Request),
     };
     var methods = typeof(NetworkProtocolHelper).GetMethods(
         System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.DeclaredOnly);
@@ -829,6 +853,54 @@ static bool Apply(OnlineInfo player, C2G_PlayerMove request, long now)
 static void Require(bool condition, string message)
 {
     if (!condition) throw new InvalidOperationException(message);
+}
+
+static void CheckInventoryRules()
+{
+    var configPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../Entity/ConfigData"));
+    ServerGameConfig.Load(configPath);
+    var player = new OnlineInfo();
+    player.Inventory.Add(new InventorySlotData { Slot = 3, InstanceId = 11, ItemId = 1001, Count = 90 });
+    player.Inventory.Add(new InventorySlotData { Slot = 4, InstanceId = 12, ItemId = 1001, Count = 20 });
+    player.Inventory.Add(new InventorySlotData { Slot = 5, InstanceId = 13, ItemId = 2001, Count = 1 });
+    player.Inventory.Add(new InventorySlotData { Slot = 6, InstanceId = 14, ItemId = 2002, Count = 1 });
+    Require(!InventoryRules.Move(player, 3, 4, 999), "stale item rejected");
+    Require(InventoryRules.Move(player, 4, 3, 12), "partial merge accepted");
+    Require(player.Inventory.Find(item => item.InstanceId == 11)!.Count == 99
+        && player.Inventory.Find(item => item.InstanceId == 12)!.Count == 11, "stack capped and remainder retained");
+    Require(InventoryRules.Move(player, 5, 6, 13), "different equipment swaps");
+    Require(player.Inventory.Find(item => item.InstanceId == 13)!.Slot == 6
+        && player.Inventory.Find(item => item.InstanceId == 14)!.Slot == 5, "swap changes both slots");
+    InventoryRules.Sort(player);
+    Require(player.Inventory.Count == 4 && player.Inventory[0].ItemId == 2002
+        && player.Inventory[1].ItemId == 2001, "higher quality equipment sorted first");
+    Require(player.Inventory[2].ItemId == 1001 && player.Inventory[2].Count == 99
+        && player.Inventory[3].Count == 11, "sorting preserves stack totals");
+}
+
+static void CheckMailAttachments()
+{
+    var configPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../Entity/ConfigData"));
+    ServerGameConfig.Load(configPath);
+    var player = new OnlineInfo();
+    player.Inventory.Add(new InventorySlotData { Slot = 0, InstanceId = 1, ItemId = 1001, Count = 98 });
+    Require(InventoryRules.TryAddMailItems(player, new[] { new MailItem { ItemId = 1001, Count = 3 } }),
+        "merge and create a second stack");
+    Require(player.Inventory.Count == 2 && player.Inventory[0].Count == 99
+        && player.Inventory[1].Slot == 1 && player.Inventory[1].Count == 2, "merged inventory snapshot");
+    var version = player.InventoryVersion;
+    Require(!InventoryRules.TryAddMailItems(player, new[] { new MailItem { ItemId = 1001, Count = 1 },
+        new MailItem { ItemId = -1, Count = 1 } }), "invalid later attachment rejects all");
+    Require(player.InventoryVersion == version && player.Inventory[1].Count == 2,
+        "failed grant leaves previous inventory untouched");
+    player.Inventory.Clear();
+    for (var slot = 0; slot < InventoryRules.Capacity; slot++)
+        player.Inventory.Add(new InventorySlotData { Slot = slot, InstanceId = slot + 1, ItemId = 1001, Count = 99 });
+    version = player.InventoryVersion;
+    Require(!InventoryRules.TryAddMailItems(player, new[] { new MailItem { ItemId = 1001, Count = 1 } }),
+        "full inventory cannot claim mail");
+    Require(player.InventoryVersion == version && player.Inventory.All(item => item.Count == 99),
+        "capacity failure does not partially grant");
 }
 
 sealed class RequestReuseSession : Session

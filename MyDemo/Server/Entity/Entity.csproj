@@ -5,6 +5,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- 唯一一份 Luban 生成代码，两端共享同一类型及字段。 -->
+    <Compile Include="../../Client/MMO_RPG/Assets/MMO_Hot/Scripts/Config/Generated/**/*.cs" Link="Config/Generated/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../Client/MMO_RPG/Assets/MMO_Hot/Scripts/Config/Luban/*.cs" Link="Config/Luban/%(Filename)%(Extension)" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <Compile Include="../../Client/MMO_RPG/Assets/MMO_Hot/Scripts/Game/Player/Combat/PlayerActionRules.cs" Link="Shared/PlayerActionRules.cs" />
     <PackageReference Include="Fantasy-Net" Version="$(FantasyNetVersion)" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.0.2" />

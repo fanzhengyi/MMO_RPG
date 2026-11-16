@@ -38,6 +38,10 @@ public static class GameWorldView
 
     public static void Suspend()
     {
+        GameQuickAccessOverlay.Hide();
+        ChatOverlay.Hide();
+        InventoryOverlay.Hide();
+        MailOverlay.Hide();
         if (localPlayer != null) localPlayer.SetControlEnabled(false);
         localPlayer = null;
     }

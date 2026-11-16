@@ -81,5 +81,38 @@ namespace Fantasy
             request.CancelSequence = cancelSequence;
             return (G2C_PlayerActionResponse)await session.Call(request);
         }
+
+        /// <summary>向全服频道发送一条纯文本；身份由服务端路由确定。</summary>
+        public static async FTask<Chat2C_SendResponse> C2Chat_SendRequest(this Session session, long worldSessionId, string content)
+        {
+            var request = Fantasy.C2Chat_SendRequest.Create();
+            request.WorldSessionId = worldSessionId;
+            request.Content = content;
+            return (Chat2C_SendResponse)await session.Call(request);
+        }
+
+        public static async FTask<Inventory2C_Response> C2Inventory_Request(this Session session,
+            long worldSessionId, int operation, ulong expectedVersion,
+            int fromSlot = 0, int toSlot = 0, long instanceId = 0)
+        {
+            var request = Fantasy.C2Inventory_Request.Create();
+            request.WorldSessionId = worldSessionId;
+            request.Operation = operation;
+            request.FromSlot = fromSlot;
+            request.ToSlot = toSlot;
+            request.ExpectedInstanceId = instanceId;
+            request.ExpectedVersion = expectedVersion;
+            return (Inventory2C_Response)await session.Call(request);
+        }
+
+        public static async FTask<Mail2C_Response> C2Mail_Request(this Session session,
+            long worldSessionId, int operation, long mailId = 0)
+        {
+            var request = Fantasy.C2Mail_Request.Create();
+            request.WorldSessionId = worldSessionId;
+            request.Operation = operation;
+            request.MailId = mailId;
+            return (Mail2C_Response)await session.Call(request);
+        }
     }
 }

@@ -15,6 +15,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Regression", "Tests\Regress
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Integration", "Tests\Integration\Integration.csproj", "{D086A5CB-CBA9-4FAD-88A3-921E38C1B073}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Config", "Tests\Config\Config.csproj", "{5D109CD4-AE6C-480F-A28D-58B77B3EDD5F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -85,6 +87,18 @@ Global
 		{D086A5CB-CBA9-4FAD-88A3-921E38C1B073}.Release|x64.Build.0 = Release|Any CPU
 		{D086A5CB-CBA9-4FAD-88A3-921E38C1B073}.Release|x86.ActiveCfg = Release|Any CPU
 		{D086A5CB-CBA9-4FAD-88A3-921E38C1B073}.Release|x86.Build.0 = Release|Any CPU
+		{5D109CD4-AE6C-480F-A28D-58B77B3EDD5F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5D109CD4-AE6C-480F-A28D-58B77B3EDD5F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5D109CD4-AE6C-480F-A28D-58B77B3EDD5F}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{5D109CD4-AE6C-480F-A28D-58B77B3EDD5F}.Debug|x64.Build.0 = Debug|Any CPU
+		{5D109CD4-AE6C-480F-A28D-58B77B3EDD5F}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{5D109CD4-AE6C-480F-A28D-58B77B3EDD5F}.Debug|x86.Build.0 = Debug|Any CPU
+		{5D109CD4-AE6C-480F-A28D-58B77B3EDD5F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5D109CD4-AE6C-480F-A28D-58B77B3EDD5F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5D109CD4-AE6C-480F-A28D-58B77B3EDD5F}.Release|x64.ActiveCfg = Release|Any CPU
+		{5D109CD4-AE6C-480F-A28D-58B77B3EDD5F}.Release|x64.Build.0 = Release|Any CPU
+		{5D109CD4-AE6C-480F-A28D-58B77B3EDD5F}.Release|x86.ActiveCfg = Release|Any CPU
+		{5D109CD4-AE6C-480F-A28D-58B77B3EDD5F}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -92,5 +106,6 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{D450C53C-5E5F-48EC-B532-D6C86D5A189F} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{D086A5CB-CBA9-4FAD-88A3-921E38C1B073} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{5D109CD4-AE6C-480F-A28D-58B77B3EDD5F} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal
